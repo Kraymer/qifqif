@@ -30,7 +30,9 @@ def unrulify(ruler):
             # Basic rulers entered at first prompt are recognizable by the
             # uppercase dict key and should be unrulified to a string for the
             # sake of json readability.
-            return ruler[field].strip(r"\b")
+            # Remove the two word boundaries only. strip() would also remove any
+            # "b" at the start or end of the payee.
+            return re.sub(r"^\\b|\\b$", "", ruler[field])
     elif ruler and ruler.isspace():
         return
     return ruler
