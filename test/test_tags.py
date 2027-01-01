@@ -24,6 +24,10 @@ class TestTags(unittest.TestCase):
     def test_unrulify__basic_ruler(self):
         self.assertEqual(tags.unrulify({"PAYEE": r"\balice\b"}), "alice")
 
+    def test_unrulify__keeps_b_of_payee(self):
+        for payee in ("Airbnb", "bakery", "Pub", "b"):
+            self.assertEqual(tags.unrulify(tags.rulify(payee)), payee)
+
     def test_unrulify__noop(self):
         for d in ({"payee": r"\balice\b"}, "alice"):
             self.assertEqual(tags.unrulify(d), d)
@@ -60,6 +64,12 @@ class TestTags(unittest.TestCase):
         self.assertEqual(res["Bars"], ["Art Brut"])
         res = tags.edit(TRANSACTION, "Drinks", {"payee": "Sully"}, OPTIONS)
         self.assertEqual(res["Drinks"], [{"payee": "Sully"}])
+
+    def test_edit__saved_rule_matches_again(self):
+        t = TRANSACTION.copy()
+        t["payee"] = "Airbnb Paris"
+        tags.edit(t, "Travel", tags.rulify("Airbnb"), OPTIONS)
+        self.assertEqual(tags.find_tag_for(t)[0], "Travel")
 
     def test_edit__drop_empty_category(self):
         t = TRANSACTION.copy()
